@@ -610,7 +610,7 @@ const ILL={"ev": "<svg viewBox=\"0 0 320 140\" role=\"img\" aria-labelledby=\"il
 function illu(o){if(!o||!ILL[o.k])return "";const c=o[S.lang];return `<figure class="illu">${ILL[o.k].replace("{t}",c)}<figcaption>${c} <span>${S.lang=="fr"?"Illustration Le Griot Éco":"Illustration: Le Griot Éco"}</span></figcaption></figure>`}
 /* === CONTACT et services externes : à compléter === */
 const CONTACT="";            /* adresse e-mail de contact du Griot Éco */
-const BREVO_FORM_URL="";     /* URL d'envoi du formulaire Brevo (champ action du formulaire intégré) */
+const BREVO_FORM_URL="https://286791fc.sibforms.com/serve/MUIFAJFvCzaIgKcTh6lRyqcTmROw0edM2feUup2v9FhOyyBRumcnS6eekreoFgV02FvN0_eY4FVi_uINRH-iYoeZcFRo3xHUFUnVucH9wWc8kZxf14u6C_l8_gbhDvs9gagUDY2gp0txV4jkdp2QZjOX5nDY0MYjcCL5NC8NMh0LrRJlS4x8MhUEK81PrqHQsx_TgAqKfu43vpFEdA==";     /* URL d'envoi du formulaire Brevo (champ action du formulaire intégré) */
 const ONESIGNAL_APP_ID="";   /* identifiant de l'application OneSignal */
 const contactLine=()=>CONTACT?`<a href="mailto:${CONTACT}">${CONTACT}</a>`:(S.lang=="fr"?"via le formulaire de contact (bientôt disponible)":"through the contact form (coming soon)");
 function legalPage(title,blocks){return `<div class="top"><button class="back" data-go="compte">‹ ${t("acc")}</button></div>
@@ -644,7 +644,7 @@ function confid(){const fr=S.lang=="fr";return legalPage(fr?"Confidentialité":"
 ["Your rights",["You can ask to access, correct or delete your data, or object to its use. Contact: "+contactLine()+".","If you are not satisfied with our answer, you can contact the CNIL, the French data protection authority (cnil.fr)."]],
 ["Cookies",["Le Griot Éco uses no advertising cookies and no ad tracking tools."]]
 ])}
-function brevoSubscribe(){if(!BREVO_FORM_URL||!S.mail||!S.email)return;try{const f=new URLSearchParams();f.set("EMAIL",S.mail);f.set("PRENOM",S.name||"");f.set("FIRSTNAME",S.name||"");f.set("LANGUE",S.lang);f.set("email_address_check","");f.set("locale",S.lang);fetch(BREVO_FORM_URL,{method:"POST",mode:"no-cors",body:f});S.brevo=1;save()}catch(e){}}
+function brevoSubscribe(){if(!BREVO_FORM_URL||!S.mail||!S.email)return;try{const f=new URLSearchParams();f.set("EMAIL",S.mail);/* champs Prénom/Langue à ajouter ici quand ils existeront dans le formulaire Brevo */f.set("email_address_check","");f.set("locale",S.lang);fetch(BREVO_FORM_URL,{method:"POST",mode:"no-cors",body:f}).then(()=>toast(S.lang=="fr"?"Vérifiez votre boîte mail pour confirmer votre inscription.":"Check your inbox to confirm your subscription.")).catch(()=>{});S.brevo=1;save()}catch(e){}}
 function oneSignalInit(){if(!ONESIGNAL_APP_ID||window._os)return;window._os=1;window.OneSignalDeferred=window.OneSignalDeferred||[];const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;document.head.appendChild(sc);OneSignalDeferred.push(async OS=>{await OS.init({appId:ONESIGNAL_APP_ID});})}
 function oneSignalAsk(){if(!ONESIGNAL_APP_ID)return;oneSignalInit();(window.OneSignalDeferred=window.OneSignalDeferred||[]).push(async OS=>{try{await OS.Notifications.requestPermission()}catch(e){}})}
 
@@ -712,6 +712,7 @@ document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset&&e.t
 document.addEventListener("change",e=>{if(e.target.id=="day"){S.day=+e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.id=="q")doSearch(e.target.value)});
 oneSignalInit();
+if(S.onb&&S.email&&S.mail&&!S.brevo)brevoSubscribe();
 render();
 }
 </script>

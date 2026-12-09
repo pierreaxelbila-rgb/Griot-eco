@@ -288,6 +288,7 @@ function une(){const fr=S.lang=="fr",unread=flashOn()||ALERTS[S.lang].some(a=>a[
 <header class="mast"><div class="brand"><svg width="42" height="42" role="img" aria-label="Le Griot Éco"><use href="#logo"/></svg><div><h1>Le Griot Éco</h1><div class="sub">${today()}</div></div></div>
 <div style="display:flex"><button class="ib" data-go="recherche" aria-label="${t("srch")}">${svgI("srch")}</button><button class="ib" data-go="alertes" aria-label="${t("alr")}">${svgI("alr")}${unread?'<span class="dot"></span>':""}</button></div></header>
 <nav class="secs" aria-label="Sections">${[["s-infos",t("une")],["s-une",fr?"L'édition":"This week's edition"],["s-semaine",t("thisWeek")],["s-startups","Startups"],["s-graph",t("chartK")],["s-marches",t("markets")]].map((x,i)=>`<button data-jump="${x[0]}" class="${i==0?"on":""}">${x[1]}</button>`).join("")}</nav>
+${S.brevoPending&&!S.brevo&&S.email?`<div class="card prem" style="margin-top:14px"><span class="pk">${S.lang=="fr"?"DERNIÈRE ÉTAPE":"LAST STEP"}</span><h3 style="margin-top:6px">${S.lang=="fr"?"Recevez l'édition du mardi par e-mail":"Get the Tuesday edition by email"}</h3><p style="margin:0;font-size:15px">${S.lang=="fr"?"Entrez votre e-mail sur notre formulaire, puis cliquez sur le lien de confirmation reçu.":"Enter your email on our form, then click the confirmation link you receive."}</p><a class="btn solid" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${BREVO_FORM_URL}" target="_blank" rel="noopener" data-brevook="1">${S.lang=="fr"?"Ouvrir le formulaire":"Open the form"}</a></div>`:""}
 <button class="sbar" data-go="recherche">${svgI("srch",18)}<span>${t("srchBar")}</span></button>
 ${flashBox()}
 <div id="s-infos">${newsBox().replace('class="news"','class="news first"')}</div>
@@ -426,7 +427,7 @@ ${sw("eco",t("eco"),t("ecoS"))}
 <p class="sec">${t("sectors")}</p>
 <div>${t("sectorsL").map((c,i)=>`<button class="chip" data-s="${i}" aria-pressed="${S.s.includes(i)}">${c}</button>`).join("")}</div>
 <p class="note">${t("liveNote")}</p>
-<p class="note">${t("iosTip")}</p>
+${BREVO_FORM_URL&&S.email?`<p class="note"><a href="${BREVO_FORM_URL}" target="_blank" rel="noopener">${S.lang=="fr"?"Formulaire d'inscription aux e-mails":"Email sign-up form"}</a></p>`:""}<p class="note">${t("iosTip")}</p>
 <p class="sec">${t("legalK")}</p>
 <button class="res" data-go="mentions"><b>${t("mentionsL")}</b></button><button class="res" data-go="confid"><b>${t("confidL")}</b></button>
 <button class="btn" id="logout" style="margin-top:20px">${t("logout")}</button>
@@ -644,7 +645,7 @@ function confid(){const fr=S.lang=="fr";return legalPage(fr?"Confidentialité":"
 ["Your rights",["You can ask to access, correct or delete your data, or object to its use. Contact: "+contactLine()+".","If you are not satisfied with our answer, you can contact the CNIL, the French data protection authority (cnil.fr)."]],
 ["Cookies",["Le Griot Éco uses no advertising cookies and no ad tracking tools."]]
 ])}
-function brevoSubscribe(){if(!BREVO_FORM_URL||!S.mail||!S.email)return;try{const f=new URLSearchParams();f.set("EMAIL",S.mail);/* champs Prénom/Langue à ajouter ici quand ils existeront dans le formulaire Brevo */f.set("email_address_check","");f.set("locale",S.lang);fetch(BREVO_FORM_URL,{method:"POST",mode:"no-cors",body:f}).then(()=>toast(S.lang=="fr"?"Vérifiez votre boîte mail pour confirmer votre inscription.":"Check your inbox to confirm your subscription.")).catch(()=>{});S.brevo=1;save()}catch(e){}}
+function brevoSubscribe(){if(!BREVO_FORM_URL||!S.mail||!S.email)return;try{const f=new URLSearchParams();f.set("EMAIL",S.mail);/* champs Prénom/Langue à ajouter ici quand ils existeront dans le formulaire Brevo */f.set("email_address_check","");f.set("locale",S.lang);fetch(BREVO_FORM_URL,{method:"POST",mode:"no-cors",body:f}).then(()=>{S.brevo=1;S.brevoPending=0;save();toast(S.lang=="fr"?"Vérifiez votre boîte mail pour confirmer votre inscription.":"Check your inbox to confirm your subscription.")}).catch(()=>{S.brevoPending=1;save();render()})}catch(e){}}
 function oneSignalInit(){if(!ONESIGNAL_APP_ID||window._os)return;window._os=1;window.OneSignalDeferred=window.OneSignalDeferred||[];const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;document.head.appendChild(sc);OneSignalDeferred.push(async OS=>{await OS.init({appId:ONESIGNAL_APP_ID});})}
 function oneSignalAsk(){if(!ONESIGNAL_APP_ID)return;oneSignalInit();(window.OneSignalDeferred=window.OneSignalDeferred||[]).push(async OS=>{try{await OS.Notifications.requestPermission()}catch(e){}})}
 
@@ -708,6 +709,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.jump){const el=$(b.dataset.jump);if(el){secOn(b.dataset.jump);secLock=Date.now();el.scrollIntoView({behavior:"smooth",block:"start"})}return}
  if(b.dataset.theme){S.theme=b.dataset.theme;save();render();return}
 });
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-brevook]");if(a){S.brevo=1;S.brevoPending=0;save();setTimeout(render,300)}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.dataset&&e.target.tagName!="BUTTON"&&(e.target.dataset.go||e.target.dataset.les))e.target.click()});
 document.addEventListener("change",e=>{if(e.target.id=="day"){S.day=+e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.id=="q")doSearch(e.target.value)});

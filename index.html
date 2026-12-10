@@ -461,7 +461,7 @@ function onbView(){
  <form id="fLogin" novalidate><label class="field"><span>${t("mail")}</span><input id="lmail" type="email" autocomplete="email" inputmode="email" value="${esc(S.mail)}"></label>
  <div class="err" id="err">${errMsg}</div><button class="btn solid" type="submit">${t("sendLink")}</button></form>
  <p class="note">${t("prelaunch")}</p></div>`;
- if(step==7){const fr=FR(),blocked=S.brevoPending&&!S.brevo&&!S.verified,site="https://pierreaxelbila-rgb.github.io/Griot-eco/";return `<div class="onb">${bars(2)}
+ if(step==7){const fr=FR(),blocked=S.brevoPending&&!S.brevo&&!S.verified,site="https://legrioteco.com/";return `<div class="onb">${bars(2)}
  <div style="text-align:center;margin:10px 0 4px"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14"/><path d="M3 6l9 7 9-7"/></svg></div>
  <h2 class="head" style="text-align:center">${S.verified?(fr?"Adresse confirmée":"Email confirmed"):(fr?"Confirmez votre adresse e-mail":"Confirm your email address")}</h2>
  ${S.verified?`<p style="text-align:center;margin:0">${fr?"Merci "+esc(S.name)+", votre compte est activé.":"Thank you "+esc(S.name)+", your account is active."}</p>`

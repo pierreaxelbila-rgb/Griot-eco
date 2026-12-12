@@ -1,13 +1,21 @@
 {
+ "id": "./",
  "name": "Le Griot Éco",
  "short_name": "Griot Éco",
- "description": "L'économie africaine chaque mardi en 5 minutes.",
- "start_url": "./",
+ "description": "L'économie africaine en 5 minutes, quand tu veux : levées de fonds, entreprises, Bourses, opportunités. Avec les sources.",
+ "start_url": "./#une",
  "scope": "./",
  "display": "standalone",
+ "orientation": "portrait",
  "background_color": "#FFFFFF",
  "theme_color": "#0E6B4F",
  "lang": "fr",
+ "categories": [
+  "news",
+  "business",
+  "finance",
+  "education"
+ ],
  "icons": [
   {
    "src": "icon-192.png",

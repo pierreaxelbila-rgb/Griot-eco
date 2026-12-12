@@ -298,6 +298,7 @@ ${S.brevoPending&&!S.brevo&&S.email?`<div class="card prem" style="margin-top:14
 <button class="sbar" data-go="recherche">${svgI("srch",18)}<span>${t("srchBar")}</span></button>
 ${flashBox()}
 <div id="s-infos">${newsBox().replace('class="news"','class="news first"')}</div>
+${installBox("une")}
 <section id="s-une" class="lead">
 <p class="kick">${t("week")}</p>
 <h2 class="head">${t("title")}</h2>
@@ -433,7 +434,8 @@ ${sw("eco",t("eco"),t("ecoS"))}
 <p class="sec">${t("sectors")}</p>
 <div>${t("sectorsL").map((c,i)=>`<button class="chip" data-s="${i}" aria-pressed="${S.s.includes(i)}">${c}</button>`).join("")}</div>
 <p class="note">${t("liveNote")}</p>
-${BREVO_FORM_URL&&S.email?`<p class="note"><a href="${BREVO_FORM_URL}" target="_blank" rel="noopener">${S.lang=="fr"?"Formulaire d'inscription aux e-mails":"Email sign-up form"}</a></p>`:""}<p class="note">${t("iosTip")}</p>
+${BREVO_FORM_URL&&S.email?`<p class="note"><a href="${BREVO_FORM_URL}" target="_blank" rel="noopener">${S.lang=="fr"?"Formulaire d'inscription aux e-mails":"Email sign-up form"}</a></p>`:""}<p class="sec">${S.lang=="fr"?"L'appli":"The app"}</p>
+${installBox("acc")}
 <p class="sec">${t("legalK")}</p>
 <button class="res" data-go="mentions"><b>${t("mentionsL")}</b></button><button class="res" data-go="confid"><b>${t("confidL")}</b></button>
 <button class="btn" id="logout" style="margin-top:20px">${t("logout")}</button>
@@ -745,6 +747,27 @@ try{const q=new URLSearchParams(location.search);if(q.has("confirme")){history.r
  if(S.mail){S.verified=1;S.brevo=1;S.brevoPending=0;save();if(!S.onb){step=7}else{setTimeout(()=>toast(S.lang=="fr"?"Adresse e-mail confirmée ✓":"Email confirmed ✓"),400)}}
  else{S.preVerified=1;step=1}}}catch(e){}
 if(!S.onb&&S.mail&&!S.verified&&step==0&&!S.preVerified)step=7;
+/* === Installation de l'appli (écran d'accueil) === */
+let DIP=null;
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+const quietRender=()=>{const a=document.activeElement;if(S.onb&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))){const y=scrollY;render();scrollTo(0,y)}};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DIP=e;quietRender()});
+window.addEventListener("appinstalled",()=>{DIP=null;S.inst=1;save();toast(S.lang=="fr"?"Le Griot Éco est installé ✓":"Le Griot Éco is installed ✓");quietRender()});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("OneSignalSDKWorker.js").catch(()=>{}));
+function installBox(where){
+ const fr=S.lang=="fr",acc=where=="acc";
+ if(isStandalone())return acc?`<p class="meta" style="margin:8px 0 0">✓ ${fr?"Le Griot Éco est installé sur cet appareil.":"Le Griot Éco is installed on this device."}</p>`:"";
+ if(!acc&&(S.instNo&&Date.now()-S.instNo<14*864e5||!(DIP||isIOS())))return "";
+ const head=`<span class="pk">${fr?"L'APPLI":"THE APP"}</span><h3 style="margin-top:6px">${fr?"Le Griot Éco sur votre écran d'accueil":"Le Griot Éco on your home screen"}</h3>`;
+ let body;
+ if(DIP)body=`<p style="margin:0;font-size:15px">${fr?"Une icône, une ouverture en plein écran, les infos lisibles même sans connexion.":"One icon, full-screen reading, news you can read even offline."}</p><button class="btn solid" id="instBtn">${fr?"Installer l'appli":"Install the app"}</button>`;
+ else if(isIOS())body=`<p style="margin:0;font-size:15px">${fr?"Dans Safari, touchez le bouton <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>. Ouvrez ensuite Le Griot Éco depuis l'icône : c'est là que les notifications fonctionnent.":"In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>\"Add to Home Screen\"</b>. Then open Le Griot Éco from the icon: that is where notifications work."}</p>`;
+ else body=`<p style="margin:0;font-size:15px">${fr?"Ouvrez le menu de votre navigateur (⋮), puis choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.":"Open your browser menu (⋮), then choose <b>\"Install app\"</b> or <b>\"Add to Home screen\"</b>."}</p>`;
+ return `<div class="card prem" style="margin-top:${acc?8:18}px;cursor:default">${head}${body}${acc?"":`<button class="btn" id="instLater">${fr?"Plus tard":"Later"}</button>`}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("#instBtn,#instLater");if(!b)return;
+ if(b.id=="instLater"){S.instNo=Date.now();save();quietRender();return}
+ if(DIP){const d=DIP;DIP=null;try{d.prompt();const r=await d.userChoice;if(r&&r.outcome!="accepted"){S.instNo=Date.now();save()}}catch(err){}quietRender()}});
 oneSignalInit();
 if(S.onb&&S.email&&S.mail&&!S.brevo&&!S.brevoPending)brevoSubscribe();
 render();

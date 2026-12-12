@@ -640,7 +640,7 @@ function illu(o){if(!o||!ILL[o.k])return "";const c=o[S.lang];return `<figure cl
 /* === CONTACT et services externes : à compléter === */
 const CONTACT="";            /* adresse e-mail de contact du Griot Éco */
 const BREVO_FORM_URL="https://286791fc.sibforms.com/serve/MUIFAJFvCzaIgKcTh6lRyqcTmROw0edM2feUup2v9FhOyyBRumcnS6eekreoFgV02FvN0_eY4FVi_uINRH-iYoeZcFRo3xHUFUnVucH9wWc8kZxf14u6C_l8_gbhDvs9gagUDY2gp0txV4jkdp2QZjOX5nDY0MYjcCL5NC8NMh0LrRJlS4x8MhUEK81PrqHQsx_TgAqKfu43vpFEdA==";     /* URL d'envoi du formulaire Brevo (champ action du formulaire intégré) */
-const ONESIGNAL_APP_ID="";   /* identifiant de l'application OneSignal */
+const ONESIGNAL_APP_ID="446e3f55-7679-4d08-8622-f1785bae2dee";   /* identifiant de l'application OneSignal */
 const contactLine=()=>CONTACT?`<a href="mailto:${CONTACT}">${CONTACT}</a>`:(S.lang=="fr"?"via le formulaire de contact (bientôt disponible)":"through the contact form (coming soon)");
 function legalPage(title,blocks){return `<div class="top"><button class="back" data-go="compte">‹ ${t("acc")}</button></div>
 <h2 class="head" style="margin-top:16px">${title}</h2><p class="meta">${S.lang=="fr"?"Dernière mise à jour : 8 décembre 2026":"Last updated: 8 December 2026"}</p>

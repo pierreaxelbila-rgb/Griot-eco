@@ -503,16 +503,21 @@ function onbView(){
  ${sw("eco",t("eco"),t("ecoS"))}
  <div style="margin-top:auto;padding-top:20px"><button class="btn solid" data-step="8">${t("next")}</button><button class="link" data-step="2">‹ ${S.lang=="fr"?"Retour":"Back"}</button></div></div>`;
 }
+/* EMAIL_GATE : true = accès seulement après confirmation de l'e-mail. false = accès immédiat,
+   la confirmation Brevo continue en arrière-plan pour recevoir l'édition par e-mail.
+   À remettre à true quand le code à 6 chiffres (Cloudflare + Brevo) sera en place. */
+const EMAIL_GATE=false;
+const welcomeIn=()=>{S.verified=1;S.preVerified=0;save();busy(FR()?"Création de votre compte…":"Creating your account…",()=>{step=2;render();window.scrollTo(0,0);if(S.email)setTimeout(()=>toast(FR()?"Bienvenue ! Confirmez votre e-mail plus tard pour recevoir l'édition par e-mail.":"Welcome! Confirm your email later to get the edition by email."),400)},1500)};
 const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 document.addEventListener("submit",e=>{
  e.preventDefault();
  if(e.target.id=="fAcc"){const n=$("iname").value.trim(),m=$("imail").value.trim();S.name=n;S.mail=m;
   if(!n){errMsg=t("errName");render();$("iname").focus();return}
   if(!okMail(m)){errMsg=t("errMail");render();$("imail").focus();return}
-  errMsg="";if(S.preVerified){S.verified=1;S.brevo=1;S.preVerified=0;step=2;save();busy(FR()?"Activation de votre compte…":"Activating your account…",()=>{render();window.scrollTo(0,0)})}else{S.verified=0;S.brevo=0;S.brevoPending=0;save();brevoSubscribe();busy(FR()?"Création de votre compte…":"Creating your account…",()=>{step=7;render();window.scrollTo(0,0)},2000)}}
+  errMsg="";if(S.preVerified){S.verified=1;S.brevo=1;S.preVerified=0;step=2;save();busy(FR()?"Activation de votre compte…":"Activating your account…",()=>{render();window.scrollTo(0,0)})}else if(!EMAIL_GATE){S.brevo=0;S.brevoPending=0;brevoSubscribe();welcomeIn()}else{S.verified=0;S.brevo=0;S.brevoPending=0;save();brevoSubscribe();busy(FR()?"Création de votre compte…":"Creating your account…",()=>{step=7;render();window.scrollTo(0,0)},2000)}}
  if(e.target.id=="fLogin"){const m=$("lmail").value.trim();S.mail=m;
   if(!okMail(m)){errMsg=t("errMail");render();return}
-  errMsg="";S.name=S.name||m.split("@")[0];S.verified=0;S.brevo=0;S.brevoPending=0;save();brevoSubscribe();busy(FR()?"Envoi de votre lien de connexion…":"Sending your sign-in link…",()=>{step=7;render();window.scrollTo(0,0)},2000)}
+  errMsg="";S.name=S.name||m.split("@")[0];if(!EMAIL_GATE){S.brevo=0;S.brevoPending=0;brevoSubscribe();welcomeIn();return}S.verified=0;S.brevo=0;S.brevoPending=0;save();brevoSubscribe();busy(FR()?"Envoi de votre lien de connexion…":"Sending your sign-in link…",()=>{step=7;render();window.scrollTo(0,0)},2000)}
 });
 const SRCI=[["OECD — Africa Capital Markets Report 2025 (pension and insurance assets)","https://www.oecd.org/en/publications/2025/11/africa-capital-markets-report-2025_a973e07d/full-report/the-role-of-insurance-companies-and-pension-funds-as-institutional-investors-in-african-capital-markets_4889d177.html"],["Tekedia — African startup funding, Jan-Oct 2026","https://www.tekedia.com/african-startups-raise-183-million-in-october-as-morocco-and-tanzania-lead-funding-surge/"],["African Exponent — diaspora $124bn vs FDI $70bn (17 Nov 2026)","https://www.africanexponent.com/africas-diaspora-sent-home-124-billion-in-2025-nearly-double-the-foreign-investment-the-continent-received/"],["Capital Ethiopia — remittances and transfer costs (Sept 2026)","https://capitalethiopia.com/?p=82666"],["allAfrica / Daba Finance — BRVM, semaine au 27 nov. 2026","https://allafrica.com/stories/202611300329.html"],["AllAfrica — BRVM, semaine au 4 sept. 2026","https://fr.allafrica.com/stories/202609070181.html"],["AllAfrica — BRVM, fin octobre 2026","https://fr.allafrica.com/stories/202610300665.html"],["AllAfrica — BRVM, 19 juin 2026","https://fr.allafrica.com/stories/202606220525.html"]];
 const BRVM=[["31/12/25",345.75],["10/02",379.07],["26/03",401.87],["19/06",442.87],["02/07",460.55],["03/08",485.43],["04/09",548.60],["24/09",531.63],["22/10",521.99],["fin oct.",534.71],["27/11",453.34]];
@@ -746,6 +751,7 @@ document.addEventListener("input",e=>{if(e.target.id=="q")doSearch(e.target.valu
 try{const q=new URLSearchParams(location.search);if(q.has("confirme")){history.replaceState(null,"",location.pathname+location.hash);
  if(S.mail){S.verified=1;S.brevo=1;S.brevoPending=0;save();if(!S.onb){step=7}else{setTimeout(()=>toast(S.lang=="fr"?"Adresse e-mail confirmée ✓":"Email confirmed ✓"),400)}}
  else{S.preVerified=1;step=1}}}catch(e){}
+if(!EMAIL_GATE&&!S.onb&&S.mail&&!S.verified){S.verified=1;save();step=2}
 if(!S.onb&&S.mail&&!S.verified&&step==0&&!S.preVerified)step=7;
 /* === Installation de l'appli (écran d'accueil) === */
 let DIP=null;

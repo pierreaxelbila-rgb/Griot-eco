@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -434,7 +434,7 @@ function acc(){return `
 <p class="sec">${t("lang")}</p>
 <div class="seg" role="group"><button data-lang="fr" class="${S.lang=="fr"?"on":""}">Français</button><button data-lang="en" class="${S.lang=="en"?"on":""}">English</button></div>
 <p class="sec">${t("theme")}</p>
-<div class="seg" role="group">${["auto","light","dark"].map(k=>`<button data-theme="${k}" class="${(S.theme||"auto")==k?"on":""}">${t("th_"+k)}</button>`).join("")}</div>
+<div class="seg" role="group">${["auto","light","dark"].map(k=>`<button data-theme="${k}" class="${(S.theme||"light")==k?"on":""}">${t("th_"+k)}</button>`).join("")}</div>
 <p class="sec">${t("receive")}</p>
 ${sw("email",t("email"),esc(S.mail)+" · "+t("emailS"))}${sw("notif",t("notif"),t("notifS"))}
 ${sw("remind",t("remind"),t("remindS"),`<select id="day" aria-label="${t("remind")}">${t("days").map((d,i)=>`<option value="${i}" ${S.day==i?"selected":""}>${d}</option>`).join("")}</select>`)}
@@ -706,7 +706,7 @@ const VIEWS={mentions,confid,investir,une,article,levee:()=>levee(LEV),ecole,lec
 const TABMAP=[["une","une"],["entreprises","ent"],["ecole","edu"],["opportunites","opp"],["compte","acc"]];
 function render(){
  document.documentElement.lang=S.lang;
- if(S.theme&&S.theme!="auto")document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+ const th=S.theme||"light";if(th!="auto")document.documentElement.dataset.theme=th;else delete document.documentElement.dataset.theme;
  const hv=(location.hash||"").slice(1);if(!S.onb&&(hv=="confid"||hv=="mentions")){$("view").innerHTML=VIEWS[hv]();$("tabs").parentElement.style.display="none";return}
  if(!S.onb){$("view").innerHTML=onbView();$("tabs").parentElement.style.display="none";return}
  $("tabs").parentElement.style.display="";

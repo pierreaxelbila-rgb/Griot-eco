@@ -248,6 +248,16 @@ const SRC=[["Ventureburn — Chowdeck raises $21M Series B (2 Dec 2026)", "https
    fr:{co:"Entreprise",h:"Titre",p:"3 à 4 phrases"}, en:{co:"",h:"",p:""},
    src:[["Média — titre","https://…"],["Média — titre","https://…"]]} */
 const FLASH=null;
+// VIDÉOS — ajouter une vidéo : {yt:"ID YouTube"} ou {tt:"ID TikTok"}, vertical:true pour un Short/TikTok
+// exemple : {yt:"abc123",vertical:true,serie:{fr:"Empires d'Afrique",en:"African Empires"},t:{fr:"Titre",en:"Title"},d:{fr:"18 décembre 2026",en:"18 December 2026"}}
+const VIDEOS=[];
+const PLAYSVG='<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#FFFFFF"/><path d="M22 17l17 11-17 11z" fill="#0E6B4F"/></svg>';
+const vidBox=()=>VIDEOS.length?VIDEOS.map((v,i)=>`<div class="video vtile" data-vid="${i}" role="button" tabindex="0" aria-label="${v.t[S.lang]}" style="cursor:pointer;${v.yt&&!S.eco?`background:#1d221f url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg) center/cover`:""}">${PLAYSVG}<span class="vbadge">${v.serie[S.lang]}</span></div><p class="cap"><b class="serif" style="font-size:16px">${v.t[S.lang]}</b></p><span class="dt">${v.d[S.lang]}</span>`).join(""):`<div class="video">${PLAYSVG}<span class="vbadge">${t("vidS")}</span></div><p class="cap"><b class="serif" style="font-size:16px">${t("vidT")}</b></p>`;
+document.addEventListener("click",e=>{const el=e.target.closest("[data-vid]");if(!el)return;const v=VIDEOS[+el.dataset.vid];if(!v)return;
+ const src=v.yt?`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&playsinline=1`:`https://www.tiktok.com/embed/v2/${v.tt}`;
+ el.removeAttribute("data-vid");el.style.height=v.vertical?"580px":"auto";el.style.aspectRatio=v.vertical?"":"16/9";el.style.background="#000";
+ el.innerHTML=`<iframe src="${src}" title="${v.t[S.lang]}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;});
+
 const flashOn=()=>{try{return !!FLASH&&Date.now()<Date.parse(FLASH.until)}catch(e){return false}};
 const flashDay=()=>{try{return new Date(Date.parse(FLASH.until)-864e5).toLocaleDateString(S.lang=="fr"?"fr-FR":"en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Paris"})}catch(e){return ""}};
 const flashBox=()=>flashOn()?`<section class="flash" aria-label="Flash"><span class="fk">FLASH · ${flashDay()} · ${FLASH.heure}</span><h3>${FLASH[S.lang].co} — ${FLASH[S.lang].h}</h3><p>${FLASH[S.lang].p}</p><div class="fs">${t("sources")} :${FLASH.src.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join("")}</div></section>`:"";
@@ -295,7 +305,7 @@ const svgI=(k,n)=>`<svg width="${n||21}" height="${n||21}" viewBox="0 0 24 24" f
 function une(){const fr=S.lang=="fr",unread=flashOn()||ALERTS[S.lang].some(a=>a[4]);return `
 <header class="mast"><div class="brand"><svg width="42" height="42" role="img" aria-label="Le Griot Éco"><use href="#logo"/></svg><div><h1>Le Griot Éco</h1><div class="sub">${today()}</div></div></div>
 <div style="display:flex"><button class="ib" data-go="recherche" aria-label="${t("srch")}">${svgI("srch")}</button><button class="ib" data-go="alertes" aria-label="${t("alr")}">${svgI("alr")}${unread?'<span class="dot"></span>':""}</button></div></header>
-<nav class="secs" aria-label="Sections">${[["s-infos",t("une")],["s-une",fr?"L'édition":"This week's edition"],["s-semaine",t("thisWeek")],["s-startups","Startups"],["s-graph",t("chartK")],["s-marches",t("markets")]].map((x,i)=>`<button data-jump="${x[0]}" class="${i==0?"on":""}">${x[1]}</button>`).join("")}</nav>
+<nav class="secs" aria-label="Sections">${[["s-infos",t("une")],["s-une",fr?"L'édition":"This week's edition"],["s-semaine",t("thisWeek")],["s-startups","Startups"],["s-graph",t("chartK")],["s-marches",t("markets")],["s-videos",S.lang=="fr"?"Vidéos":"Videos"]].map((x,i)=>`<button data-jump="${x[0]}" class="${i==0?"on":""}">${x[1]}</button>`).join("")}</nav>
 ${S.brevoPending&&!S.brevo&&S.email?`<div class="card prem" style="margin-top:14px"><span class="pk">${S.lang=="fr"?"DERNIÈRE ÉTAPE":"LAST STEP"}</span><h3 style="margin-top:6px">${S.lang=="fr"?"Recevez l'édition de la semaine par e-mail":"Get the weekly edition by email"}</h3><p style="margin:0;font-size:15px">${S.lang=="fr"?"Entrez votre e-mail sur notre formulaire, puis cliquez sur le lien de confirmation reçu.":"Enter your email on our form, then click the confirmation link you receive."}</p><a class="btn solid" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${BREVO_FORM_URL}" target="_blank" rel="noopener" data-brevook="1">${S.lang=="fr"?"Ouvrir le formulaire":"Open the form"}</a></div>`:""}
 <button class="sbar" data-go="recherche">${svgI("srch",18)}<span>${t("srchBar")}</span></button>
 ${flashBox()}
@@ -327,9 +337,7 @@ ${photo("edition",t("edPhoto"))}
 <div class="card" data-go="investir" role="button" tabindex="0"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big2" style="font-size:34px;color:var(--green)">+31,1&nbsp;%</span><span class="meta">BRVM · ${t("ytd")}</span><span class="dt" style="flex-basis:100%">${dOr("chartDate")}</span></div><p style="margin:8px 0 0;font-size:15px">${t("invCard")}</p><p class="more">${t("open")}</p></div></section>
 <hr class="rule"><p class="kick">${t("eduT")}</p>
 <div class="card" data-go="ecole" role="button" tabindex="0"><div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" aria-hidden="true"><use href="#cowry"/></svg><span class="serif" style="font-weight:700;font-size:19px">${xp()} ${t("cauris")} · ${t("lvls")[lvl()]}</span></div><p style="margin:8px 0 0;font-size:15px">${t("eduCard")}</p><p class="more">${t("open")}</p></div>
-<hr class="rule"><p class="kick">${t("video")}</p>
-<div class="video"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#FFFFFF"/><path d="M22 17l17 11-17 11z" fill="#0E6B4F"/></svg><span class="vbadge">${t("vidS")}</span></div>
-<p class="cap"><b class="serif" style="font-size:16px">${t("vidT")}</b></p><span class="dt">${edD()}</span>
+<section id="s-videos"><hr class="rule"><p class="kick">${t("video")}</p>${vidBox()}</section>
 <hr class="rule"><p class="kick">${t("retenir")}</p><div class="body"><p>${t("retenirT")}</p></div><span class="dt" style="margin-top:-6px">${edD()}</span>
 <hr class="rule"><p class="kick">${t("sources")}</p>
 ${SRC.map(x=>`<div class="src"><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></div>`).join("")}`}
